@@ -1,0 +1,951 @@
+@import "tailwindcss" theme(static);
+
+/* Manrope, self-hosted. Was a Google Fonts `@import`, which blocks first paint
+   when fonts.googleapis.com is unreachable from Russian hosting. `latin-ext` is
+   required for the ruble sign ₽ (U+20BD) used in prices. */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../fonts/manrope-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../fonts/manrope-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../fonts/manrope-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@theme {
+  /*
+   * The reference theme is built with Elementor, whose desktop breakpoint
+   * starts at 1025px (tablet = 768–1024, mobile ≤ 767). Shifting `lg` to
+   * 1025px keeps every `lg:` utility on the same boundary, so grids, spacing
+   * and slider breakpoints adapt exactly like the original at ipad widths.
+   * The value is written in rem on purpose: mixing units breaks the sorting of
+   * the emitted media queries, which would let `md:` win over `lg:`.
+   */
+  --breakpoint-lg: 64.0625rem; /* 1025px */
+
+  --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-manrope: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-sora: 'Manrope', system-ui, -apple-system, sans-serif;
+
+  /*
+   * Brand palette lifted from https://prometey.clinic/ (see the report in the
+   * commit/PR notes). Their theme ships the colours as CSS custom properties in
+   * `corp-cinar/css/dynamic-styles.php`:
+   *
+   *   --main_color: #302645            (deep purple : dark sections + cards)
+   *   --main_color_hover: #402d66
+   *   --second_color: #f38f00          (CTA orange : .order_button)
+   *   --second_color_hover: #ca993d    (mustard — deliberately NOT used, see accent-light)
+   *   --extra_color: #e7440b           (alert/secondary CTA orange-red)
+   *   --text_color: #3a3a39            (body copy)
+   *   --h1_color / --h2_color / --h3_color: #302645
+   *   --footer_bg: #ffffff             (page surfaces are white)
+   *
+   * Their page is white with deep-purple blocks and orange buttons, so the
+   * surface tokens below are light: `bg-primary` still means "the branded
+   * panel" but that panel is now #302645 (as their cards/sections are) while
+   * `bg-secondary` / `bg-brand-bg` are the white page surfaces they use —
+   * body, header and footer are all white on the reference.
+   *
+   * Two roles are intentionally NOT their values: `--second_color_hover`
+   * (#CA993D) and the derived on-light ink it used to map to (#9A5700) are both
+   * low-chroma yellow-browns, and the two replacements below keep the accent
+   * firmly in the vivid-orange family instead.
+   */
+
+  /* Deep purple — branded panels, cards, CTA bands, the mobile drawer. Dark surface. */
+  --color-primary: #302645;
+  /*
+   * Darker purple for cards nested inside a dark panel, the scrolled header and
+   * the drawer. NOT one of their tokens: the reference only ships lighter
+   * shades, so this is derived from #302645 (same hue, lower lightness) purely
+   * to keep the two-layer panel hierarchy the theme already had.
+   */
+  --color-primary-dark: #241C33;
+  /* Page-level surface tint: `--main_color_opacity_05_hex` (#F5F4F6) from their sheet. */
+  --color-secondary: #F5F4F6;
+  /* CTA orange — `--second_color`. */
+  --color-accent: #F38F00;
+  /* Alert orange — `--extra_color`. */
+  --color-accent-hover: #E7440B;
+  /*
+   * Vivid brand orange, one step lighter — the on-dark accent (links, hovers,
+   * eyebrows, icons on the #302645 panels).
+   *
+   * NOT their `--second_color_hover` (#CA993D, the mustard we started from):
+   * that one is only 57% HSL-saturated (OKLCH chroma 0.122) and reads olive,
+   * which is what the client rejected. #FF9F1C is 100% saturated with OKLCH
+   * chroma 0.168 — exactly the brand orange's own chroma (0.1685) — and sits at
+   * HSL hue 34.6° against `--second_color`'s 35.3°, i.e. the same hue, lightened.
+   * Measured: 6.9:1 on #302645, 7.9:1 on #241C33 (body text needs 4.5:1).
+   */
+  --color-accent-light: #FF9F1C;
+  /*
+   * The on-light twin of the accent (eyebrows, small icons, underlines on the
+   * white / #F5F4F6 surfaces).
+   *
+   * #F38F00 on white is only 2.4:1, so AA forces a dark value — but darkening
+   * the *brand hue* is precisely what produces mud: at hue 35°, 4.5:1 on
+   * #F5F4F6 needs lightness ~32%, which is the brown/ochre look the client
+   * rejected (the old #9A5700: OKLCH chroma 0.121). #BF4400 buys the contrast
+   * with red instead of with grey: HSL hue 21.4°, 100% saturated, OKLCH chroma
+   * 0.170 (again at/above the brand's own). Measured: 5.2:1 on #FFFFFF and
+   * 4.7:1 on #F5F4F6.
+   */
+  --color-accent-ink: #BF4400;
+  /* Body copy on light surfaces — `--text_color`. */
+  --color-brand-text: #3A3A39;
+  /* Headings on light surfaces — `--h1_color` / `--h2_color` / `--h3_color`. */
+  --color-brand-heading: #302645;
+  /* Page background — their `body` and `--footer_bg` (#ffffff). */
+  --color-brand-bg: #FFFFFF;
+  /*
+   * Form fields on light surfaces (inline appointment form and the callback
+   * modal, which is white since the same pass).
+   *
+   * The field is white with a visible outline in the brand's indigo family: the
+   * border is a desaturated `--color-primary`, dark enough to read as a boundary
+   * and light enough not to shout. Measured against the two surfaces the fields
+   * actually sit on (WCAG 1.4.11 wants ≥3:1 for a UI boundary):
+   *   #8B8399 on #FFFFFF = 3.62:1 ; on #F5F4F6 (`bg-secondary`) = 3.30:1.
+   * Focus swaps it for the full `--color-primary` (14.10:1 on white), so the
+   * focused field is unambiguous instead of the old `--color-accent-light`,
+   * which is only 2.05:1 on white and was never a passable focus indicator
+   * there.
+   */
+  --color-field-border: #8B8399;
+  /*
+   * Placeholder text. Placeholders are text, so they owe AA as well; white/60
+   * (the old on-dark value) was unreadable once the field turned white.
+   * #6F6B75 is the same indigo-grey family as the border, one step darker to
+   * clear 4.5:1: on #FFFFFF = 5.20:1, on #F5F4F6 = 4.75:1. The typed value
+   * stays `--color-brand-text` (#3A3A39, 11.39:1 on white).
+   */
+  --color-field-placeholder: #6F6B75;
+}
+
+@source "../../app/**/*.php";
+@source "../**/*.blade.php";
+@source "../**/*.js";
+
+[x-cloak] {
+  display: none !important;
+}
+
+/* Keep in-page anchors clear of the sticky header */
+section[id] {
+  scroll-margin-top: 6rem;
+}
+
+/*
+ * Parallax background, mirroring the reference (which uses Jarallax): the
+ * clipped wrapper lets the viewport-fixed layer inside stay anchored to the
+ * viewport, so the photo drifts behind the section while the content scrolls.
+ * `clip-path` is what keeps the fixed layer inside the section — `overflow:
+ * hidden` alone does not clip fixed descendants.
+ */
+.parallax-clip {
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-brand-text);
+  background-color: var(--color-brand-bg);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.custom-logo-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.custom-logo {
+  height: 2.5rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+@media (min-width: 768px) {
+  .custom-logo {
+    height: 3rem;
+  }
+}
+
+/* Site container matching reference --container-max-width: 1300px */
+.container,
+.site-container {
+  width: 100%;
+  max-width: 1300px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container,
+  .site-container {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}
+
+/* Slider pagination (Swiper, custom so no extra module CSS is shipped).
+   Shared by the testimonials, the homepage gallery and the team sliders. */
+.testimonials-swiper .swiper-pagination,
+.gallery-swiper .swiper-pagination,
+.team-swiper .swiper-pagination {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 2.5rem;
+}
+
+/*
+ * Hide the dots when there is nothing to scroll.
+ *
+ * This is Swiper's own behaviour, not a hand-rolled overflow check: with
+ * `watchOverflow` (on by default, and set explicitly in the three slider
+ * configs) Swiper marks itself locked once every slide fits at the current
+ * slidesPerView, and its pagination module then puts its `lockClass`
+ * (default `swiper-pagination-lock`) on the pagination element.
+ *
+ * What is missing is only the rule that acts on it: the class ships with
+ * `swiper/css/pagination`, and this theme deliberately imports the core
+ * stylesheet (`swiper/css`) instead, then styles the bullets itself — so the
+ * shipped `display: none` never arrives. Re-stating it here is the whole fix.
+ *
+ * The extra `.swiper-pagination` + wrapper classes are needed for specificity:
+ * the `display: flex` above is 0,2,0 and a bare `.swiper-pagination-lock`
+ * (0,1,0) would lose to it.
+ */
+.testimonials-swiper .swiper-pagination.swiper-pagination-lock,
+.gallery-swiper .swiper-pagination.swiper-pagination-lock,
+.team-swiper .swiper-pagination.swiper-pagination-lock {
+  display: none;
+}
+
+.testimonials-swiper .swiper-pagination-bullet {
+  /* The testimonials slider sits on the dark `bg-primary` panel → light dots. */
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0;
+  border-radius: 9999px;
+  background-color: rgb(255 255 255 / 0.3);
+  opacity: 1;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.gallery-swiper .swiper-pagination-bullet,
+.team-swiper .swiper-pagination-bullet {
+  /* The gallery and team sliders sit on the white page → deep-purple dots
+     (`--color-primary`). */
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0;
+  border-radius: 9999px;
+  background-color: rgb(48 38 69 / 0.25);
+  opacity: 1;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.testimonials-swiper .swiper-pagination-bullet-active,
+.gallery-swiper .swiper-pagination-bullet-active,
+.team-swiper .swiper-pagination-bullet-active {
+  width: 1.5rem;
+  background-color: var(--color-accent);
+}
+
+/*
+ * Editor output — the intro body (`sections/service-intro.blade.php`).
+ *
+ * This is the only place in the theme that prints raw HTML authored in the
+ * admin, so it is the only place that needs element styling rather than
+ * utilities: the markup comes out of TinyMCE, whose tags have no classes to
+ * hang Tailwind utilities on. A scoped rule set beats `@tailwindcss/typography`
+ * here — that plugin would ship a whole prose scale for the three tags this
+ * block can actually contain, and it would style admin content with tokens that
+ * disagree with the rest of the theme.
+ *
+ * Styling the elements directly also sidesteps a real constraint: Tailwind's
+ * Preflight lives in `@layer base`, while these rules are unlayered, so they win
+ * without `!important` or specificity games. Preflight is exactly what has to be
+ * undone — it zeroes list markers and margins, which would flatten an editor's
+ * `<ul>` into unmarked lines.
+ *
+ * Contrast, measured on `--color-secondary` (#F5F4F6, the surface the service
+ * page paints behind this block) and on white:
+ *   body copy  --color-brand-text  #3A3A39 → 10.39:1 / 11.39:1
+ *   headings   --color-brand-heading #302645 → 12.86:1 / 14.10:1
+ *   links      --color-accent-ink  #BF4400 → 4.74:1 / 5.20:1 (AA text)
+ * `--color-accent-hover` (#E7440B) is deliberately NOT the link colour: it is
+ * only 3.66:1 on this surface and would fail AA. Its role is white-on-orange
+ * buttons, so the link hover goes to `--color-primary` (12.86:1) instead.
+ */
+.service-intro__content {
+  color: var(--color-brand-text);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+/* Matches `lg:` for the rest of the theme (see --breakpoint-lg). */
+@media (min-width: 64.0625rem) {
+  .service-intro__content {
+    font-size: 1.125rem;
+  }
+}
+
+/* One rhythm for everything the editor can emit; the first/last child keep the
+   block flush with the rest of the column instead of adding a stray gap. */
+.service-intro__content p,
+.service-intro__content ul,
+.service-intro__content ol,
+.service-intro__content blockquote,
+.service-intro__content h2,
+.service-intro__content h3,
+.service-intro__content h4 {
+  margin: 0 0 1.25rem;
+}
+
+.service-intro__content > :first-child {
+  margin-top: 0;
+}
+
+.service-intro__content > :last-child {
+  margin-bottom: 0;
+}
+
+/* Preflight removes the markers, so both the bullet style and the indent are
+   restored explicitly — without the padding the markers would hang outside the
+   column. */
+.service-intro__content ul,
+.service-intro__content ol {
+  padding-left: 1.5rem;
+}
+
+.service-intro__content ul {
+  list-style-type: disc;
+}
+
+.service-intro__content ul ul {
+  list-style-type: circle;
+}
+
+.service-intro__content ol {
+  list-style-type: decimal;
+}
+
+.service-intro__content li {
+  margin-bottom: 0.5rem;
+}
+
+.service-intro__content li::marker {
+  color: var(--color-accent-ink);
+}
+
+.service-intro__content strong,
+.service-intro__content b {
+  font-weight: 600;
+  color: var(--color-brand-heading);
+}
+
+.service-intro__content em,
+.service-intro__content i {
+  font-style: italic;
+}
+
+.service-intro__content a {
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  transition: color 0.2s ease, text-decoration-thickness 0.2s ease;
+}
+
+.service-intro__content a:hover {
+  color: var(--color-primary);
+  text-decoration-thickness: 2px;
+}
+
+.service-intro__content h2,
+.service-intro__content h3,
+.service-intro__content h4 {
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-brand-heading);
+}
+
+.service-intro__content h2 {
+  font-size: 1.375rem;
+}
+
+.service-intro__content h3,
+.service-intro__content h4 {
+  font-size: 1.1875rem;
+}
+
+.service-intro__content blockquote {
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--color-accent-ink);
+}
+
+/* `media_upload` is off, so the toolbar cannot insert an image — but pasting
+   from another document can, and `wp_kses_post()` lets it through. */
+.service-intro__content img {
+  height: auto;
+  max-width: 100%;
+}
+
+/*
+ * Editor output — the SEO text body (`sections/seo-text.blade.php`).
+ *
+ * The second block that prints raw HTML authored in the admin, but deliberately
+ * NOT reusing `.service-intro__content`: the intro is a two-column showpiece,
+ * while this is a single full-width column up to 1300px, where the intro's 18px
+ * body would run too long per line. The element rules below are therefore their
+ * own set — same tokens, one step smaller type.
+ *
+ * The collapsed state is driven by resources/js/seo-text.js: `.is-collapsible`
+ * without `.is-expanded` clips the viewport at 390px and reveals the fade and
+ * the toggle. Without JS none of those classes exist, so the text shows in
+ * full and the button never appears (`display: none` below).
+ *
+ * The 390px is duplicated in the JS (SEO_TEXT_COLLAPSED_HEIGHT): the two must
+ * agree, or the button would appear above a text that already fits.
+ */
+.seo-text__viewport {
+  position: relative;
+}
+
+.seo-text.is-collapsible:not(.is-expanded) .seo-text__viewport {
+  max-height: 390px;
+  overflow: hidden;
+}
+
+.seo-text__body {
+  color: var(--color-brand-text);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+/* Matches `lg:` for the rest of the theme (see --breakpoint-lg). */
+@media (min-width: 64.0625rem) {
+  .seo-text__body {
+    font-size: 1rem;
+  }
+}
+
+/* One rhythm for everything the editor can emit. */
+.seo-text__body p,
+.seo-text__body ul,
+.seo-text__body ol,
+.seo-text__body blockquote,
+.seo-text__body h2,
+.seo-text__body h3,
+.seo-text__body h4 {
+  margin: 0 0 1.25rem;
+}
+
+/* The last child stays flush with the toggle / the next block: the spacing
+   above the button is its own `margin-top`, not a trailing paragraph margin. */
+.seo-text__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* Preflight removes the markers, so both the bullet style and the indent are
+   restored explicitly — without the padding the markers would hang outside the
+   column. */
+.seo-text__body ul,
+.seo-text__body ol {
+  padding-left: 1.5rem;
+}
+
+.seo-text__body ul {
+  list-style-type: disc;
+}
+
+.seo-text__body ul ul {
+  list-style-type: circle;
+}
+
+.seo-text__body ol {
+  list-style-type: decimal;
+}
+
+.seo-text__body li {
+  margin-bottom: 0.5rem;
+}
+
+.seo-text__body li::marker {
+  color: var(--color-accent-ink);
+}
+
+.seo-text__body strong,
+.seo-text__body b {
+  font-weight: 600;
+  color: var(--color-brand-heading);
+}
+
+.seo-text__body em,
+.seo-text__body i {
+  font-style: italic;
+}
+
+.seo-text__body a {
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  transition: color 0.2s ease, text-decoration-thickness 0.2s ease;
+}
+
+.seo-text__body a:hover {
+  color: var(--color-primary);
+  text-decoration-thickness: 2px;
+}
+
+/* Subheadings are part of the SEO structure (h2/h3 come out of the editor's
+   `formatselect`), but they sit below the page's own block heading. */
+.seo-text__body h2,
+.seo-text__body h3,
+.seo-text__body h4 {
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-brand-heading);
+}
+
+.seo-text__body h2 {
+  font-size: 1.25rem;
+}
+
+.seo-text__body h3,
+.seo-text__body h4 {
+  font-size: 1.0625rem;
+}
+
+.seo-text__body blockquote {
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--color-accent-ink);
+}
+
+/* `media_upload` is off, but `wp_kses_post()` lets pasted images through. */
+.seo-text__body img {
+  height: auto;
+  max-width: 100%;
+}
+
+.seo-text__fade {
+  display: none;
+}
+
+/* The gradient's end stop is the surface the service page paints behind the
+   block (`bg-secondary` on single-service), not white — a white fade would
+   show as a stripe on the grey page. */
+.seo-text.is-collapsible:not(.is-expanded) .seo-text__fade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: block;
+  height: 7rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--color-secondary));
+}
+
+.seo-text__toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.5rem auto 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: var(--color-accent-ink);
+  transition: color 0.2s ease;
+}
+
+.seo-text__toggle:hover {
+  color: var(--color-primary);
+}
+
+.seo-text.is-collapsible .seo-text__toggle {
+  display: flex;
+}
+
+.seo-text__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background-color: rgb(48 38 69 / 0.07);
+  color: var(--color-accent-ink);
+  transition: transform 0.3s ease;
+}
+
+.seo-text.is-expanded .seo-text__icon {
+  transform: rotate(180deg);
+}
+
+/*
+ * Rating badges — the Google badge shown by hero and footer (`App\Ratings`).
+ *
+ * Yandex and 2GIS ship their own iframe widgets; Google has no official
+ * embeddable rating badge, so the theme draws one: logo, score, stars and a
+ * review count. It is sized to match the two iframes (50px tall, white,
+ * hairline border) so the row reads as a single set of badges — on the hero's
+ * dark panel and in the dark footer alike.
+ */
+.rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 50px;
+  padding: 0.375rem 0.75rem;
+  background-color: #ffffff;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+}
+
+.rating-badge:hover {
+  border-color: var(--color-accent);
+}
+
+.rating-badge__logo-wrap {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.rating-badge__logo {
+  display: block;
+}
+
+.rating-badge__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rating-badge__top {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.rating-badge__value {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #0F172A;
+}
+
+.rating-badge__stars {
+  display: inline-flex;
+  gap: 1px;
+  font-size: 0.8125rem;
+  line-height: 1;
+  color: #D1D5DB;
+}
+
+.rating-badge__star.is-on {
+  color: #FBBC05;
+}
+
+.rating-badge__count {
+  font-size: 0.6875rem;
+  color: #64748B;
+}
+
+/*
+ * Callback modal (Micromodal).
+ *
+ * micromodal@0.7.0 ships no stylesheet — its npm tarball only carries the JS
+ * builds, so `import 'micromodal/dist/micromodal.css'` would fail. The
+ * structural hooks the library expects (the `is-open` display toggle, plus the
+ * overlay/container/close layout) are therefore vendored here, together with
+ * the deep-purple override of the white panel the upstream stylesheet used to
+ * paint.
+ *
+ * Everything is scoped to `.modal ...` (specificity 0,2,0), so these rules win
+ * regardless of stylesheet order — the reason the visual styling lives here
+ * rather than in Tailwind utilities inside the markup, which would only be
+ * 0,1,0 and lose to the package hooks.
+ *
+ * The panel is WHITE: the modal is included site-wide from layouts/app.blade.php
+ * and now matches the page surfaces (and the white fields it contains) instead
+ * of being a second, darker surface. Only the scrim behind it stays deep purple,
+ * which is what separates the panel from the page.
+ */
+.modal.micromodal-slide {
+  display: none;
+}
+
+.modal.micromodal-slide.is-open {
+  display: block;
+}
+
+.modal .modal__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgb(48 38 69 / 0.82);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.modal .modal__container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1.75rem;
+  border: 1px solid var(--color-field-border);
+  border-radius: 20px;
+  background-color: #ffffff;
+  color: var(--color-brand-text);
+}
+
+.modal .modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.modal .modal__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-brand-heading);
+}
+
+.modal .modal__close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  /* A tint of the same indigo-grey as the field border. This is a hover/press
+     affordance only — what identifies the control is the icon itself, at
+     `--color-brand-heading` on white (14.10:1), the same division of labour the
+     old white-on-purple button had. */
+  background-color: rgb(139 131 153 / 0.18);
+  color: var(--color-brand-heading);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.modal .modal__close:hover {
+  background-color: rgb(139 131 153 / 0.34);
+  color: var(--color-primary);
+}
+
+.modal .modal__content {
+  margin-top: 1rem;
+}
+
+/*
+ * Open animation only: Micromodal's close runs without `awaitCloseAnimation`
+ * (the default), so `is-open` is dropped immediately on close and a fade-out
+ * would never be seen.
+ */
+.modal.micromodal-slide[aria-hidden='false'] .modal__overlay {
+  animation: modal-fade-in 0.2s cubic-bezier(0, 0, 0.2, 1);
+}
+
+.modal.micromodal-slide[aria-hidden='false'] .modal__container {
+  animation: modal-slide-in 0.2s cubic-bezier(0, 0, 0.2, 1);
+}
+
+.modal.micromodal-slide .modal__overlay,
+.modal.micromodal-slide .modal__container {
+  will-change: transform;
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-slide-in {
+  from {
+    transform: translateY(12px);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+/*
+ * City switcher modal.
+ *
+ * Reuses the callback-modal chrome above; only the body needs its own scroll
+ * area. The container stops scrolling (`overflow: hidden`) and becomes a flex
+ * column, so the title row stays put while `.city-switcher__list` (capped at
+ * 60vh, `overflow-y: auto`) scrolls a long list of cities inside it. Without
+ * this the whole panel — header included — scrolled with the list.
+ */
+#city-modal .modal__container {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#city-modal .modal__content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.city-switcher__list {
+  max-height: 60vh;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/*
+ * Certificate zoom (PhotoSwipe).
+ *
+ * Only one thing is needed: PhotoSwipe ships no caption UI at all, so
+ * `certificates.js` registers a `pswp__caption` element and this is its theme.
+ * The rest of the overlay ships with `photoswipe/style.css`, imported from the
+ * same module, and is left alone.
+ *
+ * It is registered as a root-level element, which means PhotoSwipe tags it
+ * `pswp__hide-on-close` itself: it inherits the library's `z-index: 10` (above
+ * the slides, on a par with the top bar), fades with the other controls when
+ * the chrome is toggled off, and takes clicks inside its own box like the
+ * arrows do. Nothing here overrides that.
+ *
+ * The caption sits on its own dark pill rather than directly on the image: the
+ * placeholders are light (#F5F4F6), so white text over them would not reach a
+ * readable contrast. Against the pill (#302645, the theme's primary) white is
+ * 14.10:1.
+ */
+.pswp__caption {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  max-width: calc(100% - 2rem);
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  transform: translateX(-50%);
+  background-color: var(--color-primary);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* Шорткоды блога: CTA-блоки и список сотрудников в статьях */
+.pax-shortcode-cta {
+  margin: 2.5rem 0;
+  padding: 1.75rem 2rem;
+  border-radius: 20px;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.pax-shortcode-cta__title {
+  margin: 0 0 .75rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.pax-shortcode-cta__text {
+  margin: 0 0 1.25rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, .82);
+}
+
+.pax-shortcode-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+}
+
+.pax-shortcode-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .9rem 1.5rem;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color .3s ease;
+}
+
+.pax-shortcode-cta__btn:hover { background: var(--color-accent-light); }
+
+.pax-shortcode-cta__note {
+  font-size: .875rem;
+  color: rgba(255, 255, 255, .6);
+}
+
+.pax-vraci-list {
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pax-vraci-list__item {
+  padding: .6rem 0;
+  border-bottom: 1px solid rgba(58, 58, 57, .15);
+}
+
+.pax-vraci-list__role {
+  color: var(--color-brand-text);
+  opacity: .7;
+}
+
+@media (min-width: 1024px) {
+  .pax-shortcode-cta { padding: 2rem 2.5rem; }
+  .pax-shortcode-cta__title { font-size: 1.5rem; }
+}

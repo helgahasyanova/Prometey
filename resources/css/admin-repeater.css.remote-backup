@@ -1,0 +1,168 @@
+/**
+ * Стили админского повторителя (`prometey_repeater`).
+ *
+ * Минимальная раскладка поверх штатной сетки ACF: строка — это flex-контейнер,
+ * в котором колонки (`.prometey-repeater__field`) делят ширину, а кнопки
+ * управления уезжают вправо. Файл подключается только в админке.
+ */
+.prometey-repeater__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.prometey-repeater__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.prometey-repeater__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.prometey-repeater__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* Максимум две колонки: basis чуть меньше половины, чтобы с учётом gap
+     в строку влезали ровно две колонки, а не три-четыре. */
+  flex: 1 1 calc(50% - 6px);
+  min-width: 140px;
+}
+
+/* Длинный текст (список пунктов, ответ, отзыв) занимает всю строку. */
+.prometey-repeater__field--textarea {
+  flex-basis: 100%;
+}
+
+.prometey-repeater__field--image {
+  flex-basis: calc(50% - 6px);
+}
+
+.prometey-repeater__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #50575e;
+}
+
+.prometey-repeater__field input[type="text"],
+.prometey-repeater__field input[type="number"],
+.prometey-repeater__field textarea {
+  width: 100%;
+}
+
+.prometey-repeater__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.prometey-repeater__actions .button-link {
+  font-size: 15px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.prometey-repeater__image {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prometey-repeater__image-preview img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.prometey-repeater__image-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border: 1px dashed #c3c4c7;
+  border-radius: 4px;
+  font-size: 10px;
+  text-align: center;
+  color: #787c82;
+}
+
+.prometey-repeater__image-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Выпадающий список с превью иконок. */
+.prometey-repeater__select {
+  position: relative;
+}
+
+.prometey-repeater__select-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid #8c8f94;
+  border-radius: 4px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.prometey-repeater__select-arrow {
+  margin-left: auto;
+  color: #787c82;
+}
+
+.prometey-repeater__select-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.prometey-repeater__select-list {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 300px;
+  overflow: auto;
+  margin-top: 2px;
+  border: 1px solid #8c8f94;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.prometey-repeater__select-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.prometey-repeater__select-option:hover {
+  background: #f0f0f1;
+}

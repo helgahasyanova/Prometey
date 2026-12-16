@@ -1,0 +1,18 @@
+@extends('layouts.app')
+
+@section('content')
+  @include('sections.hero')
+  @include('sections.contact-bar')
+  @include('sections.about')
+  @include('sections.services')
+  @include('sections.features')
+  @include('sections.prices')
+  @include('sections.how-it-works')
+  @include('sections.gallery')
+  @include('sections.appointment')
+  @include('sections.team')
+  @include('sections.testimonials')
+  @include('sections.what-we-do')
+  @include('sections.faq')
+  @include('sections.insights')
+@endsection

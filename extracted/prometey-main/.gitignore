@@ -1,0 +1,14 @@
+/node_modules
+/vendor
+/public/*
+!/public/.gitkeep
+.env
+# Артефакты визуальных проверок (скриншоты рендера), не часть темы
+/.menu-audit
+/.render-tmp
+/.verification
+npm-debug.log
+.virgo-ftp.json
+.DS_Store
+.env.*
+!.env.example
